@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Speichertest – VereinsInventar</title>
+  <link rel="stylesheet" href="../css/styles.css">
+  <script defer src="speichertest.js"></script>
+</head>
+<body>
+  <main class="test">
+    <a href="../index.html">← Zum Dashboard</a>
+    <h1>Lokaler Speichertest</h1>
+    <section>
+      <h2>Prüfwert im Browser (IndexedDB)</h2>
+      <p>Der Test verwendet nur eine zufällige Nummer in einer eigenen Testdatenbank.</p>
+      <ol>
+        <li>Starten Sie den Test einmal und notieren Sie die geänderte Nummer.</li>
+        <li>Drücken Sie F5. Steht unten dieselbe Nummer?</li>
+        <li>Beenden Sie den Browser vollständig. Öffnen Sie diese Testseite am selben Ort im selben Browserprofil erneut und vergleichen Sie die Nummer noch einmal.</li>
+      </ol>
+      <output role="status">Prüfwert wird gesucht …</output>
+      <p>Fehlt die Nummer nach dem Neustart oder weicht sie ab, ist der Test fehlgeschlagen. Ein neuer Test ersetzt den bisherigen Wert.</p>
+    </section>
+    <button class="action" disabled>Test starten</button>
+  </main>
+</body>
+</html>

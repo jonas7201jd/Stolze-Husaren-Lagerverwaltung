@@ -1,0 +1,52 @@
+* { box-sizing: border-box }
+body {
+  margin: 0;
+  display: flex;
+  min-height: 100vh;
+  background: #f3f6f4;
+  color: #172f28;
+  font: 16px/1.55 "Segoe UI", sans-serif;
+}
+aside {
+  background: #103f34;
+  color: white;
+  padding: 28px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 36px;
+}
+strong { display: flex; align-items: center; gap: 10px; font-size: 21px; padding: 0 12px }
+nav { display: grid; gap: 5px }
+a { color: #075d46; font-weight: 600 }
+nav a, .action {
+  display: block;
+  width: fit-content;
+  text-decoration: none;
+  padding: 11px 16px;
+  border-radius: 7px;
+  color: white;
+  font: inherit;
+}
+nav a { width: 100% }
+nav a:hover { background: #20594b }
+nav a[aria-current] { background: #d7f4df; color: #103f34; font-weight: bold }
+nav a[aria-current]::after { content: "›"; float: right }
+small { margin-top: auto; padding-left: 12px }
+main { width: min(100%, 950px); padding: clamp(20px, 5vw, 64px) }
+h1 { margin: 0 0 24px; font-size: 2rem; overflow-wrap: anywhere }
+section { border: 1px solid #d6e1db; background: white; border-radius: 12px; padding: 26px; margin-bottom: 24px }
+h2 { font-size: 1.25rem; margin: 0 }
+p { color: #415750; margin: 8px 0 0 }
+.action { background: #086247; border: none; cursor: pointer; font-weight: 600 }
+.action:hover { background: #103f34 }
+:focus-visible { outline: 3px solid #ce6700; outline-offset: 3px }
+aside :focus-visible { outline-color: #ffcf69 }
+.test { margin: auto; align-self: flex-start; margin-top: 0 }
+.test h1 { margin-top: 24px }
+output { display: block; padding: 16px; background: #e5f4ed; font-weight: bold }
+output.error { color: #891d13; background: #fff0ec }
+@media (max-width: 700px) {
+  body { display: block }
+  aside { gap: 16px; padding: 16px }
+  nav { grid-template-columns: repeat(auto-fit, minmax(155px, 1fr)) }
+}
