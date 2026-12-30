@@ -1,5 +1,5 @@
 const masterData = (() => {
-  const dialog = document.querySelector("dialog");
+  const dialog = document.querySelector("#editor");
   const input = dialog.querySelector("input");
   const error = document.querySelector("#error");
   const notice = document.querySelector("#notice");
@@ -18,10 +18,27 @@ const masterData = (() => {
     dialog.showModal();
   }
 
-  function discard(event) {
+  function ask(question, consequence, action) {
+    const box = document.querySelector("#confirmation");
+    box.querySelector("#question").textContent = question;
+    box.querySelector("#consequence").textContent = consequence;
+    box.querySelector(".action").textContent = action;
+    box.returnValue = "cancel";
+    return new Promise(resolve => {
+      box.addEventListener("close", () => resolve(box.returnValue === "accept"), { once: true });
+      box.showModal();
+    });
+  }
+
+  async function discard(event) {
     event.preventDefault();
     if (busy) return;
-    if (input.value === (editing.item?.name || "") || confirm("Änderungen verwerfen?")) dialog.close();
+    if (input.value !== (editing.item?.name || "")) {
+      const confirmed = await ask("Änderungen verwerfen?",
+        "Ihre Eingabe geht verloren. Mit „Abbrechen“ können Sie sie weiter bearbeiten.", "Verwerfen");
+      if (!confirmed) return;
+    }
+    dialog.close();
   }
   dialog.oncancel = discard;
   dialog.querySelector("button").onclick = discard;
@@ -33,7 +50,12 @@ const masterData = (() => {
   async function save(type, item, value) {
     if (busy) return;
     const deleting = value === null;
-    if (deleting && !confirm(types[type] + " „" + item.name + "“ endgültig löschen?")) return;
+    if (deleting) {
+      const confirmed = await ask(types[type] + " löschen?",
+        "„" + item.name + "“ wird endgültig gelöscht. Das können Sie nicht rückgängig machen.",
+        "Endgültig löschen");
+      if (!confirmed) return;
+    }
     busy = true;
     const feedback = deleting ? notice : error;
     feedback.textContent = "Bitte warten …";

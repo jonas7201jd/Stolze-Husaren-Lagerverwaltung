@@ -70,3 +70,10 @@ label { display: block; margin: 20px 0 6px }
 input { font: inherit; width: 100%; padding: 9px; border: 1px solid #62746d; border-radius: 5px }
 .buttons { display: flex; justify-content: flex-end; gap: 14px; margin-top: 24px }
 #notice:not(:empty) { margin-bottom: 16px; font-weight: 600; overflow-wrap: anywhere }
+
+#confirmation { box-shadow: 0 16px 48px #102e2833; overflow-wrap: anywhere }
+#confirmation .buttons { flex-wrap: wrap }
+#confirmation .action { background: #a32a20 }
+#confirmation .action:hover { background: #801d16 }
+#confirmation [value="cancel"] { padding: 10px 16px; background: #edf4ef; font-weight: 600 }
+#confirmation [value="cancel"]:hover { background: #d7eddf }

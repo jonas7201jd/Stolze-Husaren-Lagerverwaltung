@@ -14,7 +14,7 @@ def catalogs(page):
 
 def submit(page, text):
     page.fill("#label", text)
-    page.click("dialog .action")
+    page.click("#editor .action")
 
 def exercise(page, kind, default):
     section = page.locator("#" + kind)
@@ -34,11 +34,18 @@ def exercise(page, kind, default):
     expect(section.get_by_text("Prüfwert", exact=True)).to_have_count(1)
     assert entry("Prüfwert")["id"] == before["id"]
     remove = section.locator("li").filter(has_text=default).locator("button").last
-    page.once("dialog", lambda d: d.dismiss())
+    box = page.locator("#confirmation")
     remove.click()
+    expect(box).to_contain_text(default)
+    expect(box.locator("[autofocus]")).to_be_focused()
+    box.locator("[autofocus]").click()
+    expect(remove).to_be_focused()
+    remove.click()
+    page.keyboard.press("Escape")
+    expect(box).to_be_hidden()
     assert entry(default)
-    page.once("dialog", lambda d: d.accept())
     remove.click()
+    box.locator(".action").click()
     expect(remove).to_have_count(0)
 
 def verify(page):
@@ -60,6 +67,15 @@ with TemporaryDirectory() as profile, sync_playwright() as pw:
             catalogs(page)
             exercise(page, "categories", "Uniformen")
             exercise(page, "units", "Stück")
+            page.click("#units .action")
+            page.fill("#label", "Entwurf")
+            page.keyboard.press("Escape")
+            expect(page.locator("#question")).to_have_text("Änderungen verwerfen?")
+            page.keyboard.press("Escape")
+            expect(page.locator("#label")).to_have_value("Entwurf")
+            page.click("#editor button[type=button]")
+            page.click("#confirmation .action")
+            expect(page.locator("#editor")).to_be_hidden()
             page.reload()
         verify(page)
         if restart:
