@@ -12,7 +12,11 @@ function showPage() {
   for (const link of links) link.removeAttribute("aria-current");
   active.setAttribute("aria-current", "page");
   document.querySelector("h1").textContent = active.textContent;
-  document.title = active.textContent + " – VereinsInventar";
+  const catalogs = active.hash === "#stammdaten";
+  document.querySelector("#placeholder").hidden = catalogs;
+  document.querySelector("#catalogs").hidden = !catalogs;
+  if (catalogs) masterData.load();
+  document.title = active.textContent + " – Stolze-Husaren-Lagerverwaltung";
   document.querySelector("#topic").textContent = topics[active.hash];
   document.querySelector("#description").textContent = active === links[0]
     ? "Probieren Sie die fünf Bereiche der Navigation aus. Die Bestandsübersicht folgt später."

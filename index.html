@@ -3,13 +3,16 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>VereinsInventar</title>
+  <title>Stolze-Husaren-Lagerverwaltung</title>
   <link rel="stylesheet" href="css/styles.css">
+  <script defer src="js/validation.js"></script>
+  <script defer src="js/database.js"></script>
+  <script defer src="js/masterdata.js"></script>
   <script defer src="js/app.js"></script>
 </head>
 <body>
   <aside>
-    <strong><svg viewBox="0 0 32 32" width="32" aria-hidden="true"><path d="M2 9 16 2 30 9V23L16 30 2 23ZM2 9 16 16 30 9M16 16V30M9 5.5 23 12.5V18" fill="none" stroke="currentColor" stroke-width="2"/></svg>VereinsInventar</strong>
+    <strong><svg viewBox="0 0 32 32" width="32" aria-hidden="true"><path d="M2 9 16 2 30 9V23L16 30 2 23ZM2 9 16 16 30 9M16 16V30M9 5.5 23 12.5V18" fill="none" stroke="currentColor" stroke-width="2"/></svg>Stolze-Husaren-Lagerverwaltung</strong>
     <nav aria-label="Hauptnavigation">
       <a href="#dashboard">Dashboard</a>
       <a href="#inventar">Inventar</a>
@@ -17,14 +20,51 @@
       <a href="#stammdaten">Stammdaten</a>
       <a href="#datensicherung">Datensicherung</a>
     </nav>
-    <small>Lokale Version · Sprint 1</small>
+    <small>Lokale Version · Sprint 2</small>
   </aside>
   <main>
     <h1 aria-live="polite">Dashboard</h1>
-    <section>
+    <section id="placeholder">
       <h2 id="topic">Grundlayout</h2>
       <p id="description">Bitte aktivieren Sie JavaScript für die Navigation.</p>
     </section>
+    <div id="catalogs" hidden>
+      <p role="status" id="notice"></p>
+      <div class="columns">
+        <section id="categories">
+          <h2>Kategorien</h2>
+          <button class="action" disabled>+ Kategorie anlegen</button>
+          <ul></ul>
+        </section>
+        <section id="units">
+          <h2>Einheiten</h2>
+          <button class="action" disabled>+ Einheit anlegen</button>
+          <ul></ul>
+        </section>
+      </div>
+    </div>
+    <dialog id="editor" aria-labelledby="heading">
+      <form novalidate>
+        <h2 id="heading"></h2>
+        <label for="label">Bezeichnung * (maximal 64 Zeichen)</label>
+        <input id="label" required autofocus aria-describedby="error">
+        <p id="error" role="alert"></p>
+        <div class="buttons">
+          <button type="button">Abbrechen</button>
+          <button class="action">Speichern</button>
+        </div>
+      </form>
+    </dialog>
+    <dialog id="confirmation" aria-labelledby="question" aria-describedby="consequence">
+      <form method="dialog">
+        <h2 id="question"></h2>
+        <p id="consequence"></p>
+        <div class="buttons">
+          <button value="cancel" autofocus>Abbrechen</button>
+          <button value="accept" class="action"></button>
+        </div>
+      </form>
+    </dialog>
     <a class="action" href="tests/speichertest.html">Technischen Speichertest öffnen →</a>
   </main>
 </body>
