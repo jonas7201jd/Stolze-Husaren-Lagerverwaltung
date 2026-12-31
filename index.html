@@ -11,6 +11,8 @@
   <script defer src="js/location-model.js"></script>
   <script defer src="js/locations.js"></script>
   <script defer src="js/masterdata.js"></script>
+  <script defer src="js/inventory-model.js"></script>
+  <script defer src="js/inventory.js"></script>
   <script defer src="js/app.js"></script>
 </head>
 <body>
@@ -23,7 +25,7 @@
       <a href="#stammdaten">Stammdaten</a>
       <a href="#datensicherung">Datensicherung</a>
     </nav>
-    <small>Lokale Version · Sprint 3</small>
+    <small>Lokale Version · Sprint 4</small>
   </aside>
   <main>
     <h1 aria-live="polite">Dashboard</h1>
@@ -31,6 +33,56 @@
       <h2 id="topic">Grundlayout</h2>
       <p id="description">Bitte aktivieren Sie JavaScript für die Navigation.</p>
     </section>
+    <section id="inventory" hidden>
+      <div class="buttons">
+        <button id="addItem" class="action" disabled>+ Anlegen</button>
+        <button id="editItem" disabled>Bearbeiten</button>
+        <button id="deleteItem" disabled>Löschen</button>
+      </div>
+      <p role="status" id="itemStatus"></p>
+      <p id="itemHint"></p>
+      <div id="items" role="group" aria-label="Inventarposition auswählen"></div>
+    </section>
+    <dialog id="itemDialog" aria-labelledby="itemTitle">
+      <form novalidate>
+        <h2 id="itemTitle"></h2>
+        <p>* Pflichtfeld · Die Inventarnummer wird beim Speichern vergeben.</p>
+        <fieldset>
+          <div class="itemGrid">
+            <label>Verwaltungsart *
+              <select name="managementType" required>
+                <option value="">Bitte wählen</option>
+                <option value="QUANTITY">Mengenverwaltung</option>
+                <option value="SINGLE">Einzelverwaltung</option>
+              </select>
+            </label>
+            <label>Inventarnummer *<input name="inventoryNumber" readonly></label>
+            <label>Bezeichnung *<input name="name" required></label>
+            <label>Kategorie *<select name="categoryId" required></select></label>
+            <label>Menge *<select name="quantity" required></select></label>
+            <label>Einheit *<select name="unitId" required></select></label>
+            <label>Größe<input name="size"></label>
+            <label>Zustand *
+              <select name="availability" required>
+                <option value="AVAILABLE">Verfügbar</option>
+                <option value="UNAVAILABLE">Nicht verfügbar</option>
+              </select>
+            </label>
+          </div>
+          <label>Beschreibung<textarea name="description" rows="2"></textarea></label>
+          <div class="itemGrid placeGrid">
+            <label>Standort *<select name="site" required></select></label>
+            <label>Lagerbereich<select name="area"></select></label>
+            <label>Lagerplatz<select name="slot"></select></label>
+          </div>
+        </fieldset>
+        <p id="itemError" role="alert"></p>
+        <div class="buttons">
+          <button type="button" id="cancelItem">Abbrechen</button>
+          <button type="submit" class="action">Speichern</button>
+        </div>
+      </form>
+    </dialog>
     <div id="places" hidden>
       <button id="newPlace" class="action" disabled>+ Standort anlegen</button>
       <p role="status" id="placeStatus"></p>

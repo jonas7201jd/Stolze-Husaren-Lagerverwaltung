@@ -1,17 +1,17 @@
 # Stolze-Husaren-Lagerverwaltung
 
-## Sprint 3 – Lagerorte
+## Sprint 4 – Inventarverwaltung
 
-Sie können Lagerorte, Kategorien und Einheiten verwalten. Inventarverwaltung und
-Datensicherung sind noch nicht verfügbar. Keine echten Vereinsdaten verwenden.
+Sie können Inventar, Lagerorte, Kategorien und Einheiten verwalten. Die
+Datensicherung ist noch nicht verfügbar. Keine echten Vereinsdaten verwenden.
 
-### Wechsel von Sprint 2
+### Wechsel von Sprint 3
 
 Schließen Sie alle geöffneten Fenster der Anwendung. Entpacken Sie die neue
 Version und ersetzen Sie die Programmdateien im bisherigen Testordner.
 Verwenden Sie denselben Pfad zur index.html und dasselbe Browserprofil.
-Die Datenbank wird beim ersten Aufruf der Lagerorte oder Stammdaten auf
-Version 2 erweitert. Sprint 2 kann diese neue Datenbank danach nicht mehr öffnen.
+Die Datenbank wird beim ersten Aufruf von Inventar, Lagerorten oder Stammdaten
+auf Version 3 erweitert. Frühere Programmversionen können sie danach nicht mehr öffnen.
 Nutzen Sie für einen unabhängigen Test ein separates Browserprofil.
 Eine Kopie des Programmordners sichert keine Browserdaten.
 
@@ -47,6 +47,39 @@ Browserdaten können gelöscht werden. Ohne vorherige Sicherung weder Dateien
 verschieben oder umbenennen noch das Profil wechseln. Der Test ist keine
 Garantie für dauerhafte Speicherung. Die Stammdaten liegen getrennt vom Speichertest in der lokalen IndexedDB.
 
+### Inventar in Edge unter Windows prüfen (Sprint 4)
+
+1. Starten Sie offline und prüfen Sie vorhandene Testkategorien, Einheiten und
+   Lagerorte. Sie brauchen mindestens eine Kategorie, eine Einheit und einen
+   Standort. Legen Sie für die Prüfung auch einen zweiten Standort und einen
+   Lagerbereich mit Lagerplatz an.
+2. Unter „Inventar“ auf „Anlegen“ klicken. Ohne Eingaben speichern, dann
+   Leerzeichen als Bezeichnung versuchen. Die Eingabe muss gesperrt bleiben,
+   bis alle Pflichtfelder gültig sind. Einen Entwurf abbrechen und verwerfen.
+3. „Mengenverwaltung“ wählen, „Probe A“ mit Menge 24 erfassen, Kategorie,
+   Einheit und Standort wählen. Lagerbereich und Lagerplatz wählen. Den
+   Standort wechseln. Untergeordnete Felder müssen sich leeren. Wählen Sie
+   wieder den vollständigen Pfad. Ergänzen Sie Größe und Beschreibung.
+4. Speichern. Bei leerem Nummernkreis erscheint SH-0001. „Probe B“ als
+   Einzelposition nur am Standort speichern. Menge 1 muss gesperrt sein.
+   Die Nummer ist SH-0002. Der Zustand ist zunächst „Verfügbar“.
+5. „Probe A“ auswählen, „Bearbeiten“ öffnen. Nummer und Verwaltungsart sind
+   gesperrt. Menge auf 20 reduzieren und den Zustand auf „Nicht verfügbar“
+   setzen. Der Zustand gilt für alle 20. Änderungen speichern und prüfen.
+6. Bei Bezeichnung und Größe 64 und 65 Zeichen ausprobieren, bei Beschreibung
+   1024 und 1025. Nur die kürzere Eingabe darf jeweils gespeichert werden.
+7. Bei „Lagerorte“ den belegten Platz auswählen. Prüfen Sie die Zuordnung
+   und die Löschsperre. Versuchen Sie auch die verwendete Kategorie und
+   Einheit zu löschen. Die Anwendung muss beides verhindern.
+8. „Probe B“ löschen. Prüfen Sie Nummer und Bezeichnung in der Rückfrage.
+   Erst abbrechen, dann bestätigen. Eine neue Position bekommt SH-0003.
+   Bereits verwendete Nummern bleiben verbraucht.
+9. F5 drücken, Edge vollständig schließen und über dieselbe Datei starten.
+   Prüfen Sie Menge, Zustand, Pfad, Nummern und die gelöschte Position.
+
+Die einfache Auswahlliste dient zum Bearbeiten und Löschen. Suche, Filter,
+konfigurierbare Tabelle und seitliche Detailansicht folgen in Sprint 5.
+
 ### Lagerorte unter Windows prüfen (Sprint 3, T10 und T11)
 
 1. Öffnen Sie index.html offline mit Edge. Kontrollieren Sie Ihre bisherigen
@@ -76,7 +109,7 @@ Garantie für dauerhafte Speicherung. Die Stammdaten liegen getrennt vom Speiche
    Baum, Beschreibungen und Nummern müssen erhalten bleiben. Prüfen Sie auch
    den separaten Speichertest. Bitte melden Sie Abweichungen und Fehlermeldungen.
 
-Die Inventarliste bleibt bis zur Inventarverwaltung leer. Gleiche Ortsnamen
+Die Detailansicht zeigt direkt zugeordnete Inventarpositionen. Gleiche Ortsnamen
 sind möglich. Orientieren Sie sich an Pfad und LO-Nummer.
 
 ### Stammdaten unter Windows prüfen (Sprint 2)
@@ -108,6 +141,6 @@ Die App verwendet keine externen Dienste. Eine Datensicherung ist noch nicht ver
 
 ### Automatischer Entwicklungstest
 
-Optional mit Python, Playwright und Chromium über `python tests/sprint2.py` und `python tests/sprint3.py`.
+Optional mit Python, Playwright und Chromium über `python tests/sprint2.py`, `python tests/sprint3.py` und `python tests/sprint4.py`.
 Der Test verwendet ein temporäres Browserprofil und beantwortet die Anfragen
 für offline.test direkt aus dem Projektordner. Er ersetzt den Windows-Dateistart nicht.
