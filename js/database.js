@@ -7,8 +7,9 @@ const catalogDB = (() => {
 
   function open() {
     return new Promise((resolve, reject) => {
-      const request = indexedDB.open("Stolze-Husaren-Lagerverwaltung", 1);
+      const request = indexedDB.open("Stolze-Husaren-Lagerverwaltung", 2);
       request.onupgradeneeded = event => {
+        if (event.oldVersion < 2) request.result.createObjectStore("locations");
         if (event.oldVersion !== 0) return;
         for (const [type, names] of Object.entries(defaults)) {
           const store = request.result.createObjectStore(type, { keyPath: "id", autoIncrement: true });
@@ -27,6 +28,9 @@ const catalogDB = (() => {
     try {
       db = await open();
       return await new Promise((resolve, reject) => {
+        if (stores.includes("locations") && db.objectStoreNames.contains("inventory")) {
+          stores.push("inventory");
+        }
         const tx = db.transaction(stores, mode);
         let reason;
         tx.onabort = () => {
@@ -84,5 +88,34 @@ const catalogDB = (() => {
       };
     });
   }
-  return { list, change };
+  // Baum, Nummernkreis und Versionsprüfung werden gemeinsam gespeichert.
+  function locations(update) {
+    return transact(["locations"], update ? "readwrite" : "readonly", (tx, cancel) => {
+      const store = tx.objectStore("locations");
+      const tree = store.get("tree");
+      const inventory = tx.objectStoreNames.contains("inventory")
+        ? tx.objectStore("inventory").getAll() : null;
+      const response = {};
+      (inventory || tree).onsuccess = () => {
+        const state = tree.result ?? { rows: [], counter: 0, revision: 0 };
+        const positions = inventory?.result ?? [];
+        try {
+          let selected;
+          if (update) {
+            if (state.revision !== update.revision) {
+              throw new Error("Lagerorte wurden in einem anderen Fenster geändert. Bitte laden Sie die Seite neu.");
+            }
+            selected = locationModel.apply(state, update.id, update.fields, positions);
+            state.revision++;
+            store.put(state, "tree");
+          }
+          response.result = { ...state, positions, selected };
+        } catch (problem) {
+          cancel(problem.message);
+        }
+      };
+      return response;
+    });
+  }
+  return { list, change, locations };
 })();

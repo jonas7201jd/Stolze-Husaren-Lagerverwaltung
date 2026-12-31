@@ -7,6 +7,9 @@
   <link rel="stylesheet" href="css/styles.css">
   <script defer src="js/validation.js"></script>
   <script defer src="js/database.js"></script>
+  <script defer src="js/dialogs.js"></script>
+  <script defer src="js/location-model.js"></script>
+  <script defer src="js/locations.js"></script>
   <script defer src="js/masterdata.js"></script>
   <script defer src="js/app.js"></script>
 </head>
@@ -20,7 +23,7 @@
       <a href="#stammdaten">Stammdaten</a>
       <a href="#datensicherung">Datensicherung</a>
     </nav>
-    <small>Lokale Version · Sprint 2</small>
+    <small>Lokale Version · Sprint 3</small>
   </aside>
   <main>
     <h1 aria-live="polite">Dashboard</h1>
@@ -28,6 +31,50 @@
       <h2 id="topic">Grundlayout</h2>
       <p id="description">Bitte aktivieren Sie JavaScript für die Navigation.</p>
     </section>
+    <div id="places" hidden>
+      <button id="newPlace" class="action" disabled>+ Standort anlegen</button>
+      <p role="status" id="placeStatus"></p>
+      <div class="columns">
+        <section>
+          <h2>Lagerstruktur</h2>
+          <div id="tree"></div>
+        </section>
+        <section id="details" aria-label="Gewählter Lagerort">
+          <h2 id="placeTitle">Kein Lagerort ausgewählt</h2>
+          <div id="placeInfo" hidden>
+            <p id="placePath"></p>
+            <p id="placeCode"></p>
+            <h3>Beschreibung</h3>
+            <p id="placeDescription"></p>
+            <div class="buttons">
+              <button id="child" class="action"></button>
+              <button id="modify">Bearbeiten / Verschieben</button>
+              <button id="removePlace">Löschen</button>
+            </div>
+            <p id="lock"></p>
+            <h3>Direkt zugeordnetes Inventar</h3>
+            <div id="positions"></div>
+          </div>
+        </section>
+      </div>
+    </div>
+    <dialog id="placeDialog" aria-labelledby="placeHeading">
+      <form novalidate>
+        <h2 id="placeHeading"></h2>
+        <label for="placeName">Bezeichnung * (maximal 64 Zeichen)</label>
+        <input id="placeName" required autofocus>
+        <label for="parentPlace">Übergeordneter Ort</label>
+        <select id="parentPlace"></select>
+        <p id="levelHint"></p>
+        <label for="placeNotes">Beschreibung (maximal 1024 Zeichen)</label>
+        <textarea id="placeNotes" rows="3"></textarea>
+        <p role="alert" id="placeError"></p>
+        <div class="buttons">
+          <button type="button" id="cancelPlace">Abbrechen</button>
+          <button class="action">Speichern</button>
+        </div>
+      </form>
+    </dialog>
     <div id="catalogs" hidden>
       <p role="status" id="notice"></p>
       <div class="columns">
