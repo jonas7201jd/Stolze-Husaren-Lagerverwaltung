@@ -186,3 +186,57 @@ main:has(#inventory:not([hidden])) { width: 100%; padding: clamp(14px, 2vw, 32px
 }
 #items th .resize:is(:hover, :focus-visible, :active)::after { background: #086247; inset: 8% 4px }
 #items .available, #items .unavailable { max-width: 100%; white-space: normal; overflow-wrap: anywhere }
+
+#dashboard { --green: #097354; --rust: #b24b2e; font-variant-numeric: tabular-nums }
+#dashboardStatus:empty { display: none }
+#dashboard dl, #dashboard dd { margin: 0 }
+.metrics, .charts { display: grid; gap: 18px }
+.metrics { grid-template-columns: repeat(4, minmax(0, 1fr)) }
+.metrics > div {
+  position: relative; border: 1px solid #d6e1db; border-radius: 12px;
+  padding: 18px 20px; background: white; color: #23463b;
+}
+.metrics > div:first-child { background: #103f34; color: white; border-color: #103f34 }
+.metrics dt { font-weight: 600; overflow-wrap: anywhere }
+#dashboard .metrics dd { margin-top: 12px; font-size: 2rem; line-height: 1.2; font-weight: 700 }
+.metrics svg {
+  position: absolute; right: 18px; bottom: 21px; width: 28px;
+  fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linejoin: round; stroke-linecap: round;
+}
+.metrics > div:first-child svg { color: #a9edc9 }
+.metrics > div:nth-child(3) svg { color: var(--green) }
+.metrics > div:last-child svg { color: var(--rust) }
+.charts { margin-top: 20px; grid-template-columns: 1.45fr 1fr; align-items: start }
+.charts section { min-width: 0; margin-bottom: 0 }
+.charts h2 { margin-bottom: 22px }
+#categoryBars > div { display: grid; grid-template-columns: 34% 1fr; align-items: center; gap: 14px; padding: 10px 0 }
+#categoryBars dt { overflow-wrap: anywhere }
+#categoryBars dd { display: flex; align-items: center; gap: 16px; font-weight: 600 }
+#categoryBars span { height: 12px; flex: 1; background: #ebf1ee; border-radius: 4px }
+#categoryBars span::before { content: ""; display: block; width: var(--width); height: 100%; background: var(--green); border-radius: inherit }
+#ring {
+  width: min(174px, 100%); aspect-ratio: 1; margin: 0 auto 18px;
+  border-radius: 50%; display: grid; place-items: center;
+  background: conic-gradient(var(--green) var(--share), var(--rust) 0);
+}
+#ring.empty { background: #e4ece8 }
+#ring div { display: grid; align-content: center; text-align: center; width: 76%; height: 76%; border-radius: 50%; background: white; color: #415750; font-size: 14px }
+#share { font-size: 1.65rem; color: #172f28 }
+.legend > div { display: flex; flex-wrap: wrap; gap: 6px; justify-content: space-between; padding: 7px 0; border-top: 1px solid #e4ece8 }
+.legend dt::before { content: ""; display: inline-block; width: 11px; height: 11px; margin-right: 9px; background: var(--green); border-radius: 50% }
+.legend > div:last-child dt::before { background: var(--rust) }
+.legend dd { font-weight: 600 }
+#countNote { font-size: 15px; margin: 16px 0 24px }
+@media (max-width: 1160px) {
+  .metrics { grid-template-columns: repeat(2, minmax(0, 1fr)) }
+  .charts { grid-template-columns: 1.2fr 1fr }
+}
+@media (max-width: 970px) {
+  .charts { grid-template-columns: 1fr }
+}
+@media (max-width: 510px) {
+  .metrics { gap: 8px; font-size: 14px }
+  .metrics > div { padding: 12px }
+  .metrics svg { width: 22px; bottom: 16px; right: 12px }
+  .charts section { padding: 16px }
+}

@@ -122,7 +122,8 @@ with TemporaryDirectory() as profile, sync_playwright() as pw:
         page.on("pageerror",lambda e: errors.append(e))
         page.on("request", lambda r: None if r.url.startswith(ORIGIN) else errors.append(r.url))
         page.route(ORIGIN+"**",lambda r:r.fulfill(path=ROOT/r.request.url.split("#")[0][len(ORIGIN):]))
-        page.goto(ORIGIN+"index.html")
+        # Beim Migrationstest vor dem ersten Datenbankzugriff die alte Version anlegen.
+        page.goto(ORIGIN+"index.html#datensicherung")
         if not restart:
             exercise(page)
         else:
