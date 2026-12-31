@@ -62,6 +62,21 @@ def exercise(p):
     for order in (["1","2","10"],["10","2","1"]):
         p.click("th[data-key=quantity] button")
         expect(p.locator("td[data-key=quantity]")).to_have_text(order)
+    name = p.locator("th[data-key=name]")
+    grip = name.locator(".resize")
+    width = name.bounding_box()["width"]
+    rect = grip.bounding_box()
+    x, y = rect["x"] + 6, rect["y"] + 10
+    p.mouse.move(x, y)
+    p.mouse.down()
+    p.mouse.move(x+72, y, steps=4)
+    p.mouse.up()
+    expect(p.locator("#columns")).to_be_enabled()
+    assert abs(name.bounding_box()["width"] - width - 72) < 1
+    grip.press("ArrowLeft")
+    expect(p.locator("#columns")).to_be_enabled()
+    assert abs(name.bounding_box()["width"] - width - 62) < 1
+    p.evaluate("w=>sessionStorage.setItem('testWidth',w)", name.bounding_box()["width"])
     p.click("#columns")
     controls=p.locator("#columnList li")
     controls.last.locator("input").check()
@@ -74,12 +89,14 @@ def exercise(p):
     expect(heads.nth(7)).to_have_text("Beschreibung")
     p.reload()
     verify(p)
+    assert p.locator("th[data-key=name]").bounding_box()["width"] == p.evaluate("Number(sessionStorage.testWidth)")
 
 def verify(p):
     expect(p.locator("#headers button").first).to_have_text("Bezeichnung")
     expect(p.locator("td[data-key=quantity]")).to_have_text(["10","2","1"])
     expect(p.locator("th[data-key=description]")).to_have_count(1)
     expect(p.locator("th[data-key=managementType]")).to_have_count(0)
+    assert p.locator("th[data-key=name]").bounding_box()["width"] == p.evaluate("async ()=>(await catalogDB.tableSettings()).widths.name")
 
 def finish(p):
     verify(p)
@@ -92,6 +109,7 @@ def finish(p):
     p.click("#defaults")
     p.click("#applyColumns")
     expect(p.locator("#headers button")).to_have_text(HEADERS)
+    expect(p.locator("#items")).to_have_css("table-layout","auto")
     p.click("#records tr:first-child")
     p.click("#editItem")
     p.fill('#itemDialog [name="name"]',"Neuer Name")

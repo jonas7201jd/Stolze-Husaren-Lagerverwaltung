@@ -174,3 +174,15 @@ main:has(#inventory:not([hidden])) { width: 100%; padding: clamp(14px, 2vw, 32px
   #itemDetails { margin-top: 12px; max-height: none }
   #filters { grid-template-columns: minmax(0, 1fr) }
 }
+
+#items th button { overflow: hidden; text-overflow: ellipsis; padding-right: 15px }
+#items th .resize {
+  position: absolute; right: 0; top: 0; bottom: 0; width: 12px;
+  cursor: col-resize; touch-action: none; user-select: none;
+}
+#items th .resize::after {
+  content: ""; position: absolute; inset: 22% 5px;
+  background: #849f94; border-radius: 2px;
+}
+#items th .resize:is(:hover, :focus-visible, :active)::after { background: #086247; inset: 8% 4px }
+#items .available, #items .unavailable { max-width: 100%; white-space: normal; overflow-wrap: anywhere }

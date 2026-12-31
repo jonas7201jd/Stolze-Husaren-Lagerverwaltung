@@ -66,12 +66,18 @@ Garantie für dauerhafte Speicherung. Die Stammdaten liegen getrennt vom Speiche
    löschen Sie alle Such- und Filtereingaben. Testen Sie auch eine Suche ohne Treffer.
 5. Klicken Sie zweimal auf „Menge“. Prüfen Sie die Reihenfolgen 1, 2, 10 und
    10, 2, 1. Prüfen Sie ebenso die alphabetische Sortierung der Bezeichnungen.
-6. Öffnen Sie „Spalten“. Blenden Sie die Beschreibung ein und die Größe aus.
+6. Ziehen Sie den Strich rechts neben einer Spaltenüberschrift nach links
+   oder rechts. Alternativ mit Tab den Trenner auswählen und mit den Pfeiltasten
+   links und rechts in Schritten von 10 Pixeln anpassen. Die Breiten werden
+   automatisch gespeichert und bleiben auch beim Verschieben erhalten.
+   Prüfen Sie die Breiten nach F5 und einem Neustart. Über „Spalten“,
+   „Standard“ und „Übernehmen“ wird auch die automatische Breite wiederhergestellt.
+7. Öffnen Sie „Spalten“. Blenden Sie die Beschreibung ein und die Größe aus.
    Verschieben Sie Einträge mit der Maus sowie mit den Pfeilen und wählen Sie
    „Übernehmen“. Prüfen Sie nach F5 und einem Neustart von Edge, ob die
    Reihenfolge, Sichtbarkeit und Sortierung erhalten bleiben. „Standard“ und
    „Übernehmen“ stellen die Ausgangsansicht wieder her.
-7. Bearbeiten Sie eine Testposition und prüfen Sie die aktualisierten Details.
+8. Bearbeiten Sie eine Testposition und prüfen Sie die aktualisierten Details.
    Löschen Sie eine entbehrliche Testposition. Ihre Details müssen verschwinden.
    Wenn eine Position durch einen Filter ausgeblendet ist, setzt die Anwendung
    ihre Auswahl zurück. Suche und Filter werden beim Neuladen zurückgesetzt.

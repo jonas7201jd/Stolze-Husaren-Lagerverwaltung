@@ -6,7 +6,7 @@ const inventoryTable = (() => {
     size: "Größe", location: "Lagerort", availability: "Zustand", description: "Beschreibung"
   };
   const keys = Object.keys(labels);
-  const defaults = () => ({ order: [...keys], hidden: ["description"], sort: "inventoryNumber", direction: 1 });
+  const defaults = () => ({ order: [...keys], hidden: ["description"], widths: {}, sort: "inventoryNumber", direction: 1 });
   const collator = new Intl.Collator("de", { numeric: true, sensitivity: "base" });
   const filters = ["query", "byCategory", "byLocation", "byState", "byType"];
   const dialog = el("columnDialog");
@@ -25,14 +25,14 @@ const inventoryTable = (() => {
       const saved = await catalogDB.tableSettings();
       if (saved && saved.order.length === keys.length && keys.every(key => saved.order.includes(key))
           && Array.isArray(saved.hidden) && keys.includes(saved.sort) && [1, -1].includes(saved.direction)) {
-        settings = saved;
+        settings = { widths: {}, ...saved };
       }
     } catch {
       el("settingsStatus").textContent = "Die Tabellenansicht konnte nicht geladen werden.";
     }
   }
 
-  async function persist(next) {
+  async function persist(next, resizing = false) {
     if (saving) return;
     saving = true;
     el("columns").disabled = el("applyColumns").disabled = true;
@@ -42,10 +42,12 @@ const inventoryTable = (() => {
       await catalogDB.tableSettings(next);
       settings = next;
       el("settingsStatus").textContent = "";
+      if (resizing) return;
       if (editing) dialog.close();
       draw();
       if (!editing) el("headers").querySelector("[aria-sort] button")?.focus();
     } catch (problem) {
+      if (resizing) applyWidths(settings.widths);
       el(editing ? "columnError" : "settingsStatus").textContent =
         "Ansicht nicht gespeichert. " + problem.message;
     } finally {
@@ -124,6 +126,79 @@ const inventoryTable = (() => {
     el("itemDetails").scrollTop = 0;
   }
 
+  // Bis zum ersten Ziehen bleibt die automatische Tabellenbreite erhalten.
+  const minWidth = 64;
+  const maxWidth = 1600;
+  function applyWidths(widths) {
+    const table = el("items");
+    const fixed = Object.keys(widths).length > 0;
+    let total = 0;
+    for (const th of el("headers").cells) {
+      const key = th.dataset.key;
+      const width = widths[key] ?? (key === "description" ? 280 : 160);
+      th.style.width = fixed ? width + "px" : "";
+      total += width;
+    }
+    table.style.tableLayout = fixed ? "fixed" : "";
+    table.style.width = fixed ? total + "px" : "";
+    for (const th of el("headers").cells) {
+      th.querySelector(".resize").setAttribute("aria-valuenow", th.offsetWidth);
+    }
+  }
+
+  function resizeHandle(th, key) {
+    const grip = element("span");
+    grip.className = "resize";
+    grip.tabIndex = 0;
+    grip.title = "Breite ändern: ziehen oder Pfeil links/rechts";
+    grip.setAttribute("role", "separator");
+    grip.setAttribute("aria-label", "Spaltenbreite " + labels[key]);
+    grip.setAttribute("aria-orientation", "vertical");
+    grip.setAttribute("aria-valuemin", minWidth);
+    grip.setAttribute("aria-valuemax", maxWidth);
+    let drag;
+
+    function snapshot() {
+      const widths = { ...settings.widths };
+      for (const cell of el("headers").cells) widths[cell.dataset.key] = cell.offsetWidth;
+      return widths;
+    }
+
+    function preview(widths, width) {
+      widths[key] = Math.max(minWidth, Math.min(maxWidth, Math.round(width)));
+      applyWidths(widths);
+    }
+
+    grip.onpointerdown = event => {
+      if (saving || event.button !== 0 || !event.isPrimary) return;
+      grip.setPointerCapture(event.pointerId);
+      drag = { start: event.clientX, width: th.offsetWidth, widths: snapshot() };
+    };
+    grip.onpointermove = event => {
+      if (drag && event.isPrimary) preview(drag.widths, drag.width + event.clientX - drag.start);
+    };
+    grip.onpointerup = event => {
+      if (!drag || !event.isPrimary) return;
+      const { widths, width } = drag;
+      drag = null;
+      if (widths[key] !== width) persist({ ...settings, widths }, true);
+      else applyWidths(settings.widths);
+    };
+    grip.onlostpointercapture = () => {
+      if (drag) applyWidths(settings.widths);
+      drag = null;
+    };
+    grip.onkeydown = event => {
+      if (!["ArrowLeft", "ArrowRight"].includes(event.key)) return;
+      event.preventDefault();
+      if (saving || drag) return;
+      const widths = snapshot();
+      preview(widths, widths[key] + (event.key === "ArrowLeft" ? -10 : 10));
+      persist({ ...settings, widths }, true);
+    };
+    return grip;
+  }
+
   function heading(key) {
     const th = element("th");
     th.scope = "col";
@@ -132,7 +207,8 @@ const inventoryTable = (() => {
     if (active) th.setAttribute("aria-sort", settings.direction === 1 ? "ascending" : "descending");
     const button = element("button", labels[key]);
     button.onclick = () => persist({ ...settings, sort: key, direction: active ? -settings.direction : 1 });
-    th.append(button);
+    button.title = labels[key];
+    th.append(button, resizeHandle(th, key));
     return th;
   }
 
@@ -191,6 +267,7 @@ const inventoryTable = (() => {
         };
       }
     }
+    applyWidths(settings.widths);
     select(visible.length ? matches.find(row => row.item.inventoryNumber === selected) : null);
   }
 
