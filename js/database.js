@@ -177,5 +177,70 @@ const catalogDB = (() => {
       return value ? settings.put(value, "inventoryTable") : settings.get("inventoryTable");
     });
   }
-  return { list, change, locations, inventory, tableSettings };
+  const backupStores = ["categories", "units", "locations", "inventory", "counters", "settings"];
+
+  // Alle Leseaufträge laufen in derselben Transaktion, auch beim Vergleich vor dem Ersetzen.
+  function snapshot(tx, cancel, receive) {
+    const categories = tx.objectStore("categories").getAll();
+    const units = tx.objectStore("units").getAll();
+    const tree = tx.objectStore("locations").get("tree");
+    const positions = tx.objectStore("inventory").getAll();
+    const counter = tx.objectStore("counters").get("inventory");
+    const settings = tx.objectStore("settings").get("inventoryTable");
+    settings.onsuccess = () => {
+      try {
+        const catalog = rows => rows.map(({id, name}) => ({id, name}));
+        receive({
+          categories: catalog(categories.result), units: catalog(units.result),
+          locations: tree.result?.rows ?? [],
+          inventory: positions.result.map(({ revision, ...fields }) => fields),
+          counters: { inventory: counter.result, locations: tree.result?.counter ?? 0 },
+          settings: { ...inventoryTable.defaults(), ...settings.result }
+        }, tree.result?.revision ?? 0, positions.result);
+      } catch (problem) {
+        cancel(problem.message);
+      }
+    };
+  }
+
+  function backup() {
+    return transact(backupStores, "readonly", (tx, cancel) => {
+      const response = {};
+      snapshot(tx, cancel, data => {
+        response.result = backupModel.validate({ formatVersion: 1, createdAt: new Date().toISOString(), ...data });
+      });
+      return response;
+    });
+  }
+
+  async function restore(file, before) {
+    const data = backupModel.validate(structuredClone(file));
+    const { createdAt, formatVersion, ...expected } = before;
+    return transact(backupStores, "readwrite", (tx, cancel) => {
+      snapshot(tx, cancel, (current, revision, positions) => {
+        if (JSON.stringify(current) !== JSON.stringify(expected)) {
+          cancel("Der Bestand hat sich seit der Prüfung geändert. Bitte wählen Sie die Datei erneut aus.");
+          return;
+        }
+        const revisions = new Map(positions.map(item => [item.inventoryNumber, item.revision]));
+        for (const key of backupStores) tx.objectStore(key).clear();
+        for (const type of ["categories", "units"]) {
+          for (const row of data[type]) {
+            tx.objectStore(type).add({ id: row.id, ...validateLabel(row.name) });
+          }
+        }
+        tx.objectStore("locations").put({
+          rows: data.locations, revision: revision + 1,
+          counter: Math.max(data.counters.locations, current.counters.locations)
+        }, "tree");
+        tx.objectStore("counters").put(Math.max(data.counters.inventory, current.counters.inventory), "inventory");
+        for (const row of data.inventory) {
+          const nextRevision = (revisions.get(row.inventoryNumber) ?? 0) + 1;
+          tx.objectStore("inventory").add({ ...row, revision: nextRevision });
+        }
+        tx.objectStore("settings").put(data.settings, "inventoryTable");
+      });
+    });
+  }
+  return { list, change, locations, inventory, tableSettings, backup, restore };
 })();

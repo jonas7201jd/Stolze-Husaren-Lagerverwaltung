@@ -1,16 +1,16 @@
 # Stolze-Husaren-Lagerverwaltung
 
-## Sprint 6 – Dashboard
+## Sprint 7 – Datensicherung und Excel-Export
 
-Sie können Inventar, Lagerorte, Kategorien und Einheiten verwalten. Die
-Datensicherung ist noch nicht verfügbar. Keine echten Vereinsdaten verwenden.
+Sie können den gesamten Bestand als JSON-Datei sichern und wiederherstellen.
+Für Excel steht ein separater CSV-Export bereit. Nur fiktive Testdaten verwenden.
 
-### Wechsel von Sprint 5
+### Wechsel von Sprint 6
 
 Schließen Sie alle geöffneten Fenster der Anwendung. Entpacken Sie die neue
 Version und ersetzen Sie die Programmdateien im bisherigen Testordner.
 Verwenden Sie denselben Pfad zur index.html und dasselbe Browserprofil.
-Sprint 6 nutzt dieselbe lokale Datenbankversion 4 wie Sprint 5.
+Sprint 7 nutzt dieselbe lokale Datenbankversion 4 wie Sprint 6.
 Das Dashboard liest die vorhandenen Daten und ändert keine Inventarpositionen.
 Nutzen Sie für einen unabhängigen Test ein separates Browserprofil.
 Eine Kopie des Programmordners sichert keine Browserdaten.
@@ -46,6 +46,49 @@ Lokale Dateien können je nach Browser unterschiedliche Speicherrechte haben.
 Browserdaten können gelöscht werden. Ohne vorherige Sicherung weder Dateien
 verschieben oder umbenennen noch das Profil wechseln. Der Test ist keine
 Garantie für dauerhafte Speicherung. Die Stammdaten liegen getrennt vom Speichertest in der lokalen IndexedDB.
+
+### Sicherung und Wiederherstellung in Edge prüfen (Sprint 7, T17–T20)
+
+Schließen Sie andere Fenster der Anwendung. Verwenden Sie für die Wiederherstellung
+nur entbehrliche Testdaten, am besten in einem separaten normalen Edge-Profil.
+Die Sicherung ist unverschlüsselt. Bewahren Sie sie außerhalb des Programmordners
+an einem geschützten Ort auf. Keine Sicherungen ins GitHub-Repository hochladen.
+
+1. Wählen Sie „Datensicherung“ und „JSON-Sicherung herunterladen“. Prüfen Sie
+   mit Strg+J in Edge, ob die datierte Datei vollständig heruntergeladen wurde.
+   Bewahren Sie diese erste Sicherung unverändert auf.
+2. Notieren Sie die Inventarnummern, Lagerorte, Stammdaten, Sortierung und
+   Spaltenbreiten. Legen Sie eine zusätzliche Testposition und einen Teststandort
+   an. Ändern Sie eine Spaltenbreite.
+3. Wählen Sie unter „JSON-Datei auswählen“ die erste Sicherung. Prüfen Sie die
+   Gegenüberstellung. Klicken Sie auf „Abbrechen“. Alle Änderungen müssen bleiben.
+4. Wählen Sie die Datei erneut und klicken Sie auf „Aktuellen Stand als JSON
+   sichern“. Prüfen Sie den zweiten Download. Erst „Bestand ersetzen“ tauscht
+   alle Daten und die Tabellenansicht aus. Es findet keine Zusammenführung statt.
+   Das gilt auch für eine leere Sicherung.
+5. Kontrollieren Sie nach F5 und einem Neustart, ob der Stand aus Schritt 1
+   wieder vorhanden ist. Die zwischenzeitlich vergebenen SH- und LO-Nummern
+   dürfen bei der nächsten Anlage im selben Profil nicht erneut vergeben werden.
+   Auf einem anderen Gerät sind nur die Zählerstände der Sicherung bekannt.
+6. Erstellen Sie im Editor eine Datei mit dem Inhalt { und speichern Sie sie
+   als fehler.json. Diese Datei muss ohne Änderung des Bestands abgewiesen werden.
+
+Die Sicherung enthält Inventar, Kategorien, Einheiten, Lagerorte, Zählerstände
+und die Tabellenkonfiguration. Temporäre Suchbegriffe, Filter und die getrennte
+Testdatenbank gehören nicht zur Sicherung.
+
+### CSV in Excel prüfen (Sprint 7, T19)
+
+1. Geben Sie bei einer Testposition eine Beschreibung mit Umlaut, Semikolon,
+   Anführungszeichen und Zeilenumbruch ein. Verwenden Sie als Testbezeichnung
+   =1+2. Blenden Sie die Beschreibung aus und filtern Sie die Tabelle.
+2. Wählen Sie „Datensicherung“ und „CSV herunterladen“. Öffnen Sie die Datei
+   in Excel. Falls alles in einer Spalte erscheint, wählen Sie „Daten“,
+   „Aus Text/CSV“, UTF-8 und Semikolon.
+3. Prüfen Sie, ob alle Positionen, auch ausgefilterte, mit allen Merkmalen und
+   dem vollständigen Lagerpfad enthalten sind. =1+2 muss Text bleiben. Ein
+   vorangestelltes Apostroph ist als Schutz vorgesehen. Vergleichen Sie die
+   Sonderzeichen und Zeilenumbrüche. CSV dient ausschließlich der Auswertung.
 
 ### Dashboard in Edge unter Windows prüfen (Sprint 6, T16)
 
@@ -191,10 +234,10 @@ gleichen Profil und Ordner. Verwenden Sie nur erfundene Werte.
 
 Die Standardwerte werden einmal beim Erstellen der Datenbank angelegt.
 Bezeichnungen sind pro Katalog eindeutig. Leerzeichen am Rand werden entfernt.
-Die App verwendet keine externen Dienste. Eine Datensicherung ist noch nicht verfügbar.
+Die App verwendet keine externen Dienste.
 
 ### Automatischer Entwicklungstest
 
-Optional mit Python, Playwright und Chromium über `python tests/sprint2.py`, `python tests/sprint3.py`, `python tests/sprint4.py` sowie `python tests/sprint5.py` und `python tests/sprint6.py`.
+Optional mit Python, Playwright und Chromium über `python tests/sprint2.py`, `python tests/sprint3.py`, `python tests/sprint4.py` sowie `python tests/sprint5.py`, `python tests/sprint6.py` und `python tests/sprint7.py`.
 Der Test verwendet ein temporäres Browserprofil und beantwortet die Anfragen
 für offline.test direkt aus dem Projektordner. Er ersetzt den Windows-Dateistart nicht.

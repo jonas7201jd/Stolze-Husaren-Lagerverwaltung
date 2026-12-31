@@ -15,6 +15,8 @@
   <script defer src="js/inventory-table.js"></script>
   <script defer src="js/inventory.js"></script>
   <script defer src="js/dashboard.js"></script>
+  <script defer src="js/backup-model.js"></script>
+  <script defer src="js/backup.js"></script>
   <script defer src="js/app.js"></script>
 </head>
 <body>
@@ -27,7 +29,7 @@
       <a href="#stammdaten">Stammdaten</a>
       <a href="#datensicherung">Datensicherung</a>
     </nav>
-    <small>Lokale Version · Sprint 6</small>
+    <small>Lokale Version · Sprint 7</small>
   </aside>
   <main>
     <h1 aria-live="polite">Dashboard</h1>
@@ -76,10 +78,44 @@
         <p id="countNote"></p>
       </div>
     </div>
-    <section id="placeholder">
-      <h2 id="topic">Grundlayout</h2>
-      <p id="description">Bitte aktivieren Sie JavaScript für die Navigation.</p>
-    </section>
+    <noscript>Bitte aktivieren Sie JavaScript für die Anwendung.</noscript>
+    <div id="backup" hidden>
+      <p class="backupNote">Bewahren Sie Sicherungen außerhalb des Programmordners auf, am besten auf einem separaten Datenträger. Die Dateien sind unverschlüsselt.</p>
+      <div class="columns">
+        <section>
+          <h2>Vollsicherung erstellen</h2>
+          <p>Die JSON-Datei enthält Inventar, Stammdaten, Lagerorte, Nummernkreise und die Tabellenansicht.</p>
+          <button id="exportJson" class="action">JSON-Sicherung herunterladen</button>
+        </section>
+        <section>
+          <h2>Sicherung wiederherstellen</h2>
+          <p>Wählen Sie eine JSON-Sicherung zur Prüfung. Erst nach Ihrer Bestätigung ersetzt sie den gesamten Bestand.</p>
+          <input type="file" id="backupFile" accept=".json,application/json" hidden>
+          <button id="chooseBackup" class="action">JSON-Datei auswählen</button>
+        </section>
+      </div>
+      <section>
+        <h2>Inventar für Excel exportieren</h2>
+        <p>Die CSV-Datei enthält alle Positionen mit vollständigem Lagerpfad, auch bei aktiven Filtern und ausgeblendeten Spalten. Sie eignet sich nicht zur Wiederherstellung.</p>
+        <button id="exportCsv">CSV herunterladen</button>
+      </section>
+      <p id="backupStatus" role="status"></p>
+    </div>
+    <dialog id="restoreDialog" aria-labelledby="restoreTitle">
+      <h2 id="restoreTitle">Bestand ersetzen?</h2>
+      <p id="restoreSource"></p>
+      <table>
+        <thead><tr><th>Bereich</th><th>Aktuell</th><th>Sicherung</th></tr></thead>
+        <tbody id="comparison"></tbody>
+      </table>
+      <p>Alle vorhandenen Einträge und Tabelleneinstellungen werden ersetzt. Bereits vergebene Nummern bleiben reserviert.</p>
+      <button id="saveBefore">Aktuellen Stand als JSON sichern</button>
+      <p id="restoreStatus" role="status"></p>
+      <div class="buttons">
+        <button id="cancelRestore" autofocus>Abbrechen</button>
+        <button id="confirmRestore" class="action">Bestand ersetzen</button>
+      </div>
+    </dialog>
     <section id="inventory" hidden>
       <div class="buttons">
         <button id="addItem" class="action" disabled>+ Anlegen</button>
