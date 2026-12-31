@@ -1,17 +1,17 @@
 # Stolze-Husaren-Lagerverwaltung
 
-## Sprint 4 – Inventarverwaltung
+## Sprint 5 – Inventartabelle und Details
 
 Sie können Inventar, Lagerorte, Kategorien und Einheiten verwalten. Die
 Datensicherung ist noch nicht verfügbar. Keine echten Vereinsdaten verwenden.
 
-### Wechsel von Sprint 3
+### Wechsel von Sprint 4
 
 Schließen Sie alle geöffneten Fenster der Anwendung. Entpacken Sie die neue
 Version und ersetzen Sie die Programmdateien im bisherigen Testordner.
 Verwenden Sie denselben Pfad zur index.html und dasselbe Browserprofil.
 Die Datenbank wird beim ersten Aufruf von Inventar, Lagerorten oder Stammdaten
-auf Version 3 erweitert. Frühere Programmversionen können sie danach nicht mehr öffnen.
+auf Version 4 erweitert. Frühere Programmversionen können sie danach nicht mehr öffnen.
 Nutzen Sie für einen unabhängigen Test ein separates Browserprofil.
 Eine Kopie des Programmordners sichert keine Browserdaten.
 
@@ -47,6 +47,41 @@ Browserdaten können gelöscht werden. Ohne vorherige Sicherung weder Dateien
 verschieben oder umbenennen noch das Profil wechseln. Der Test ist keine
 Garantie für dauerhafte Speicherung. Die Stammdaten liegen getrennt vom Speichertest in der lokalen IndexedDB.
 
+### Inventartabelle in Edge unter Windows prüfen (Sprint 5, T12–T15)
+
+1. Öffnen Sie index.html offline mit Edge. Kontrollieren Sie Ihre bisherigen
+   Testpositionen, Stammdaten und Lagerorte. Verwenden Sie nur erfundene Daten.
+   Zum Vergleichen eignen sich drei Positionen mit Mengen 1, 2 und 10.
+2. Unter „Inventar“ werden neun Spalten angezeigt. Die Symbole ganz links
+   zeigen die Verwaltungsart. Halten Sie den Mauszeiger darüber, um den
+   Klartext zu lesen. „Lagerort“ zeigt nur den Standort.
+3. Klicken Sie eine Zeile an. Prüfen Sie in den Details die Beschreibung,
+   alle Lagerortebenen und den vollständigen Pfad. Wechseln Sie zur nächsten
+   Zeile. Schließen Sie die Details mit ×. Die Tabelle erhält wieder mehr Platz.
+   Bei Bedarf lässt sie sich seitlich verschieben. In schmalen Fenstern
+   erscheinen die Details unter der Tabelle.
+4. Suchen Sie nach einem Lagerplatz oder einem Wort aus der Beschreibung.
+   Kombinieren Sie die Suche mit Kategorie, Lagerort, Zustand und Verwaltungsart.
+   Ein Standort umfasst auch seine Bereiche und Plätze. Mit „Zurücksetzen“
+   löschen Sie alle Such- und Filtereingaben. Testen Sie auch eine Suche ohne Treffer.
+5. Klicken Sie zweimal auf „Menge“. Prüfen Sie die Reihenfolgen 1, 2, 10 und
+   10, 2, 1. Prüfen Sie ebenso die alphabetische Sortierung der Bezeichnungen.
+6. Ziehen Sie den Strich rechts neben einer Spaltenüberschrift nach links
+   oder rechts. Alternativ mit Tab den Trenner auswählen und mit den Pfeiltasten
+   links und rechts in Schritten von 10 Pixeln anpassen. Die Breiten werden
+   automatisch gespeichert und bleiben auch beim Verschieben erhalten.
+   Prüfen Sie die Breiten nach F5 und einem Neustart. Über „Spalten“,
+   „Standard“ und „Übernehmen“ wird auch die automatische Breite wiederhergestellt.
+7. Öffnen Sie „Spalten“. Blenden Sie die Beschreibung ein und die Größe aus.
+   Verschieben Sie Einträge mit der Maus sowie mit den Pfeilen und wählen Sie
+   „Übernehmen“. Prüfen Sie nach F5 und einem Neustart von Edge, ob die
+   Reihenfolge, Sichtbarkeit und Sortierung erhalten bleiben. „Standard“ und
+   „Übernehmen“ stellen die Ausgangsansicht wieder her.
+8. Bearbeiten Sie eine Testposition und prüfen Sie die aktualisierten Details.
+   Löschen Sie eine entbehrliche Testposition. Ihre Details müssen verschwinden.
+   Wenn eine Position durch einen Filter ausgeblendet ist, setzt die Anwendung
+   ihre Auswahl zurück. Suche und Filter werden beim Neuladen zurückgesetzt.
+
 ### Inventar in Edge unter Windows prüfen (Sprint 4)
 
 1. Starten Sie offline und prüfen Sie vorhandene Testkategorien, Einheiten und
@@ -76,9 +111,6 @@ Garantie für dauerhafte Speicherung. Die Stammdaten liegen getrennt vom Speiche
    Bereits verwendete Nummern bleiben verbraucht.
 9. F5 drücken, Edge vollständig schließen und über dieselbe Datei starten.
    Prüfen Sie Menge, Zustand, Pfad, Nummern und die gelöschte Position.
-
-Die einfache Auswahlliste dient zum Bearbeiten und Löschen. Suche, Filter,
-konfigurierbare Tabelle und seitliche Detailansicht folgen in Sprint 5.
 
 ### Lagerorte unter Windows prüfen (Sprint 3, T10 und T11)
 
@@ -141,6 +173,6 @@ Die App verwendet keine externen Dienste. Eine Datensicherung ist noch nicht ver
 
 ### Automatischer Entwicklungstest
 
-Optional mit Python, Playwright und Chromium über `python tests/sprint2.py`, `python tests/sprint3.py` und `python tests/sprint4.py`.
+Optional mit Python, Playwright und Chromium über `python tests/sprint2.py`, `python tests/sprint3.py`, `python tests/sprint4.py` und `python tests/sprint5.py`.
 Der Test verwendet ein temporäres Browserprofil und beantwortet die Anfragen
 für offline.test direkt aus dem Projektordner. Er ersetzt den Windows-Dateistart nicht.
