@@ -7,9 +7,14 @@ const catalogDB = (() => {
 
   function open() {
     return new Promise((resolve, reject) => {
-      const request = indexedDB.open("Stolze-Husaren-Lagerverwaltung", 2);
+      const request = indexedDB.open("Stolze-Husaren-Lagerverwaltung", 3);
       request.onupgradeneeded = event => {
         if (event.oldVersion < 2) request.result.createObjectStore("locations");
+        if (event.oldVersion < 3) {
+          const inventory = request.result.createObjectStore("inventory", { keyPath: "inventoryNumber" });
+          for (const key of ["categoryId", "unitId"]) inventory.createIndex(key, key);
+          request.result.createObjectStore("counters").add(0, "inventory");
+        }
         if (event.oldVersion !== 0) return;
         for (const [type, names] of Object.entries(defaults)) {
           const store = request.result.createObjectStore(type, { keyPath: "id", autoIncrement: true });
@@ -28,9 +33,6 @@ const catalogDB = (() => {
     try {
       db = await open();
       return await new Promise((resolve, reject) => {
-        if (stores.includes("locations") && db.objectStoreNames.contains("inventory")) {
-          stores.push("inventory");
-        }
         const tx = db.transaction(stores, mode);
         let reason;
         tx.onabort = () => {
@@ -60,20 +62,19 @@ const catalogDB = (() => {
     return transact([type], "readonly", tx => tx.objectStore(type).getAll());
   }
 
-  // Beim Einführen des Inventars dessen Store in dieselbe Transaktion aufnehmen.
-  // Vor delete per categoryId bzw. unitId prüfen und bei Treffern abbrechen.
   function deleteIfUnused(tx, type, id, cancel) {
-    if (tx.db.objectStoreNames.contains("inventory")) {
-      cancel("Die Verwendung im Inventar muss vor dem Löschen geprüft werden.");
-      return;
-    }
-    tx.objectStore(type).delete(id);
+    const key = type === "categories" ? "categoryId" : "unitId";
+    const count = tx.objectStore("inventory").index(key).count(id);
+    count.onsuccess = () => {
+      if (count.result) cancel("Löschen gesperrt. Dieser Eintrag wird im Inventar verwendet.");
+      else tx.objectStore(type).delete(id);
+    };
   }
 
   async function change(type, item, input) {
     const remove = input === null;
     const label = remove ? null : validateLabel(input);
-    return transact([type], "readwrite", (tx, cancel) => {
+    return transact(remove ? [type, "inventory"] : [type], "readwrite", (tx, cancel) => {
       const store = tx.objectStore(type);
       if (!item) return store.add(label);
       const read = store.get(item.id);
@@ -90,7 +91,7 @@ const catalogDB = (() => {
   }
   // Baum, Nummernkreis und Versionsprüfung werden gemeinsam gespeichert.
   function locations(update) {
-    return transact(["locations"], update ? "readwrite" : "readonly", (tx, cancel) => {
+    return transact(["locations", "inventory"], update ? "readwrite" : "readonly", (tx, cancel) => {
       const store = tx.objectStore("locations");
       const tree = store.get("tree");
       const inventory = tx.objectStoreNames.contains("inventory")
@@ -117,5 +118,57 @@ const catalogDB = (() => {
       return response;
     });
   }
-  return { list, change, locations };
+  // Gemeinsame Transaktion verhindert doppelte Nummern und gelöschte Verweise
+  // auch dann, wenn mehrere Fenster gleichzeitig speichern.
+  function inventory(update) {
+    const stores = ["categories", "units", "locations", "inventory", "counters"];
+    return transact(stores, update ? "readwrite" : "readonly", (tx, cancel) => {
+      const items = tx.objectStore("inventory");
+      const counters = tx.objectStore("counters");
+      const categories = tx.objectStore("categories").getAll();
+      const units = tx.objectStore("units").getAll();
+      const tree = tx.objectStore("locations").get("tree");
+      const positions = items.getAll();
+      const counter = counters.get("inventory");
+      const response = {};
+      // IndexedDB führt die Leseaufträge in der Reihenfolge ihrer Einreichung aus.
+      counter.onsuccess = () => {
+        const data = {
+          categories: categories.result, units: units.result,
+          rows: tree.result?.rows ?? [], positions: positions.result
+        };
+        response.result = data;
+        if (!update) return;
+        try {
+          const { original, fields } = update;
+          const previous = original && data.positions.find(row => row.inventoryNumber === original.inventoryNumber);
+          if (original && (!previous || previous.revision !== original.revision)) {
+            throw new Error("Die Position wurde inzwischen geändert oder gelöscht. Bitte laden Sie die Seite neu.");
+          }
+          if (fields === null && previous) {
+            items.delete(previous.inventoryNumber);
+            data.positions = data.positions.filter(row => row !== previous);
+            return;
+          }
+          const next = counter.result + 1;
+          if (!Number.isSafeInteger(next) || next < 1) throw new Error("Ungültiger Nummernkreis.");
+          const number = previous?.inventoryNumber ?? "SH-" + String(next).padStart(4, "0");
+          const row = inventoryModel.record(fields, data, previous, number);
+          if (previous) {
+            items.put(row);
+            data.positions[data.positions.indexOf(previous)] = row;
+          } else {
+            counters.put(next, "inventory");
+            items.add(row);
+            data.positions.push(row);
+          }
+          data.selected = number;
+        } catch (problem) {
+          cancel(problem.message);
+        }
+      };
+      return response;
+    });
+  }
+  return { list, change, locations, inventory };
 })();

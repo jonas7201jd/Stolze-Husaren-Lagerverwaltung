@@ -14,7 +14,10 @@ function showPage() {
   document.querySelector("h1").textContent = active.textContent;
   const catalogs = active.hash === "#stammdaten";
   const places = active.hash === "#lagerorte";
-  document.querySelector("#placeholder").hidden = catalogs || places;
+  const inventory = active.hash === "#inventar";
+  document.querySelector("#inventory").hidden = !inventory;
+  if (inventory) inventoryView.load();
+  document.querySelector("#placeholder").hidden = catalogs || places || inventory;
   document.querySelector("#places").hidden = !places;
   if (places) locationView.load();
   document.querySelector("#catalogs").hidden = !catalogs;

@@ -100,3 +100,23 @@ input { font: inherit; width: 100%; padding: 9px; border: 1px solid #62746d; bor
 #placeDialog { width: min(510px, 94vw) }
 select, textarea { font: inherit; width: 100%; padding: 8px; border: 1px solid #62746d; border-radius: 5px }
 textarea { resize: vertical }
+
+#inventory .buttons { margin: 0; justify-content: flex-start; flex-wrap: wrap }
+#deleteItem, #itemError, .fieldError { color: #962819 }
+#itemStatus:empty, #itemHint:empty { display: none }
+#items { margin-top: 16px }
+#items label { display: flex; align-items: center; gap: 14px; padding: 12px; margin: 0; border-top: 1px solid #dae4de; cursor: pointer; overflow-wrap: anywhere }
+#items input { width: auto; accent-color: #086247 }
+#items label:has(:checked) { background: #e2f4e9 }
+#items small { padding: 0; display: block }
+#itemDialog { width: min(760px, 96vw); max-height: 94vh; padding: 0 }
+#itemDialog form { padding: 20px 24px 0 }
+#itemDialog fieldset { border: none; padding: 0; margin: 0; min-width: 0 }
+.itemGrid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 16px }
+.placeGrid { grid-template-columns: repeat(3, minmax(0, 1fr)) }
+#itemDialog label { margin: 10px 0 0; font-size: 15px }
+#itemDialog :is(input, select, textarea) { display: block; margin-top: 3px; padding: 7px; color: inherit; background: white }
+#itemDialog :is(:disabled, [readonly]):not(fieldset) { background: #eff3f0 }
+#itemDialog [aria-invalid=true] { border-color: #962819 }
+#itemDialog .buttons { position: sticky; bottom: 0; background: white; margin-top: 12px; border-top: 1px solid #dae4de; padding: 14px 0 }
+@media (max-width: 550px) { .itemGrid { grid-template-columns: 1fr } }
