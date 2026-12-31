@@ -350,5 +350,11 @@ const inventoryTable = (() => {
   el("cancelColumns").onclick = () => { if (!saving) dialog.close(); };
   dialog.oncancel = event => { if (saving) event.preventDefault(); };
   el("applyColumns").onclick = () => persist(draft);
-  return { init, show, clear };
+  function resetAfterRestore() {
+    clear();
+    choose(null);
+    for (const id of filters) el(id).value = "";
+  }
+
+  return { init, show, clear, defaults, resetAfterRestore };
 })();

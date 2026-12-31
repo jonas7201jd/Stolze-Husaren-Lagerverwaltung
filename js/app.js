@@ -12,14 +12,12 @@ function showPage() {
   const dashboard = active.hash === "#dashboard";
   document.querySelector("#dashboard").hidden = !dashboard;
   if (dashboard) dashboardView.load();
-  document.querySelector("#placeholder").hidden = active.hash !== "#datensicherung";
+  document.querySelector("#backup").hidden = active.hash !== "#datensicherung";
   document.querySelector("#places").hidden = !places;
   if (places) locationView.load();
   document.querySelector("#catalogs").hidden = !catalogs;
   if (catalogs) masterData.load();
   document.title = active.textContent + " – Stolze-Husaren-Lagerverwaltung";
-  document.querySelector("#topic").textContent = "Sicherung und Wiederherstellung";
-  document.querySelector("#description").textContent = "Dieser Bereich ist für einen späteren Sprint vorgesehen.";
 }
 window.addEventListener("hashchange", showPage);
 showPage();
