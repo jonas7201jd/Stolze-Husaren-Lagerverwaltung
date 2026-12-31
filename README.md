@@ -58,7 +58,11 @@ Garantie für dauerhafte Speicherung. Die Stammdaten liegen getrennt vom Speiche
 3. Notieren Sie die angezeigten LO-Nummern. Erstellen Sie den Standort „Süd“.
    Wählen Sie „Zone“ und dann „Bearbeiten / Verschieben“. Ändern Sie den Namen
    in „Bereich“ und wählen Sie „Süd“ als übergeordneten Ort. Speichern Sie.
-   Bei „Fach“ muss der Pfad „Süd › Bereich › Fach“ stehen. Alle IDs bleiben gleich.
+   Bei der Überschrift „Fach“
+   muss „Übergeordnet: Süd › Bereich“ stehen. Alle IDs bleiben gleich.
+   Klappen Sie die Zweige mit den Pfeilen neben Bereich und Standort ein und
+   aus. Beim Einklappen wechselt eine verdeckte Auswahl zum übergeordneten Ort.
+   Beim Standort selbst entfällt die Zeile „Übergeordnet“.
 4. Bearbeiten Sie „Süd“. Weder „Süd“ selbst noch seine Unterorte noch „Nord“
    dürfen als Ziel erscheinen. Unter „Nord“ entstünde eine vierte Ebene.
    „Keiner – eigener Standort“ verschiebt einen Ort auf die oberste Ebene.

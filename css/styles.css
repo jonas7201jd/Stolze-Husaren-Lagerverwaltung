@@ -80,12 +80,16 @@ input { font: inherit; width: 100%; padding: 9px; border: 1px solid #62746d; bor
 
 #placeStatus { min-height: 1.6em; margin: 8px 0 }
 #tree { margin-top: 16px }
-#tree li { display: block; padding: 2px 0; border: 0 }
-#tree ul ul { margin-left: 15px; padding-left: 10px; border-left: 2px solid #c9ded4 }
+#tree li { display: grid; grid-template-columns: 34px minmax(0, 1fr); align-items: center; padding: 2px 0; border: 0 }
+#tree ul ul { grid-column: 1 / -1; margin-left: 16px; padding-left: 10px; border-left: 2px solid #c9ded4 }
 #tree button { text-align: left; width: 100%; color: #134536; padding: 9px 12px }
 #tree > ul > li > button { font-weight: bold }
 #tree [aria-current=true] { background: #d7f4df; box-shadow: inset 4px 0 #086247; font-weight: bold }
-#tree [aria-current=true]::before { content: "› " }
+#tree [data-id] { grid-column: 2 }
+#tree .toggle { display: grid; place-items: center; height: 34px; padding: 0 }
+#tree .toggle::before { content: ""; width: 8px; height: 8px; border: solid currentColor; border-width: 0 2px 2px 0; transform: rotate(-45deg) }
+#tree .toggle[aria-expanded=true]::before { transform: rotate(45deg) }
+#tree [hidden] { display: none }
 #places { overflow-wrap: anywhere }
 #places h3 { font-size: 1rem; margin: 20px 0 4px }
 #placeDescription { white-space: pre-wrap }

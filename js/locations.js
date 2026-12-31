@@ -12,6 +12,34 @@ const locationView = (() => {
   const children = id => state.rows.filter(row => row.parentId === id)
     .sort((a, b) => a.name.localeCompare(b.name, "de", { numeric: true }));
 
+  const collapsed = new Set();
+
+  function disclosure(row, subtree) {
+    const toggle = document.createElement("button");
+    toggle.className = "toggle";
+    subtree.id = "children-" + row.id;
+    toggle.setAttribute("aria-controls", subtree.id);
+
+    function refresh() {
+      subtree.hidden = collapsed.has(row.id);
+      toggle.setAttribute("aria-expanded", String(!subtree.hidden));
+      toggle.title = row.name + (subtree.hidden ? " ausklappen" : " einklappen");
+      toggle.setAttribute("aria-label", toggle.title);
+    }
+
+    toggle.onclick = () => {
+      if (subtree.hidden) {
+        collapsed.delete(row.id);
+      } else {
+        if (subtree.querySelector('[aria-current="true"]')) select(row.id);
+        collapsed.add(row.id);
+      }
+      refresh();
+    };
+    refresh();
+    return toggle;
+  }
+
   function branch(id) {
     const list = document.createElement("ul");
     for (const row of children(id)) {
@@ -22,7 +50,11 @@ const locationView = (() => {
       button.dataset.id = row.id;
       button.onclick = () => select(row.id);
       item.append(button);
-      if (children(row.id).length) item.append(branch(row.id));
+      if (children(row.id).length) {
+        const subtree = branch(row.id);
+        item.prepend(disclosure(row, subtree));
+        item.append(subtree);
+      }
       list.append(item);
     }
     return list;
@@ -30,14 +62,15 @@ const locationView = (() => {
 
   function select(id) {
     selected = state.rows.find(row => row.id === id);
-    for (const button of el("tree").querySelectorAll("button")) {
+    for (const button of el("tree").querySelectorAll("[data-id]")) {
       button.setAttribute("aria-current", String(button.dataset.id === id));
     }
     el("placeInfo").hidden = !selected;
     el("placeTitle").textContent = selected?.name ?? "Kein Lagerort ausgewählt";
     if (!selected) return;
     const depth = path(state.rows, id).length;
-    el("placePath").textContent = fullName(id);
+    el("placePath").hidden = !selected.parentId;
+    el("placePath").textContent = selected.parentId ? "Übergeordnet: " + fullName(selected.parentId) : "";
     el("placeCode").textContent = levels[depth - 1] + " · " + id;
     el("placeDescription").textContent = selected.description || "Keine Beschreibung";
     el("child").hidden = depth === levels.length;
@@ -58,6 +91,10 @@ const locationView = (() => {
   function render(next) {
     state = next;
     const roots = children(null);
+    // Nach Anlegen oder Verschieben muss das ausgewählte Ziel sichtbar sein.
+    if (next.selected) {
+      for (const ancestor of path(state.rows, next.selected).slice(0, -1)) collapsed.delete(ancestor.id);
+    }
     el("tree").replaceChildren(roots.length ? branch(null) : "Noch keine Standorte. Legen Sie zuerst einen Standort an.");
     el("newPlace").disabled = false;
     select(next.selected ?? roots[0]?.id);
