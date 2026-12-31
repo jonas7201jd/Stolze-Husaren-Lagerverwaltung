@@ -1,17 +1,17 @@
 # Stolze-Husaren-Lagerverwaltung
 
-## Sprint 5 – Inventartabelle und Details
+## Sprint 6 – Dashboard
 
 Sie können Inventar, Lagerorte, Kategorien und Einheiten verwalten. Die
 Datensicherung ist noch nicht verfügbar. Keine echten Vereinsdaten verwenden.
 
-### Wechsel von Sprint 4
+### Wechsel von Sprint 5
 
 Schließen Sie alle geöffneten Fenster der Anwendung. Entpacken Sie die neue
 Version und ersetzen Sie die Programmdateien im bisherigen Testordner.
 Verwenden Sie denselben Pfad zur index.html und dasselbe Browserprofil.
-Die Datenbank wird beim ersten Aufruf von Inventar, Lagerorten oder Stammdaten
-auf Version 4 erweitert. Frühere Programmversionen können sie danach nicht mehr öffnen.
+Sprint 6 nutzt dieselbe lokale Datenbankversion 4 wie Sprint 5.
+Das Dashboard liest die vorhandenen Daten und ändert keine Inventarpositionen.
 Nutzen Sie für einen unabhängigen Test ein separates Browserprofil.
 Eine Kopie des Programmordners sichert keine Browserdaten.
 
@@ -46,6 +46,28 @@ Lokale Dateien können je nach Browser unterschiedliche Speicherrechte haben.
 Browserdaten können gelöscht werden. Ohne vorherige Sicherung weder Dateien
 verschieben oder umbenennen noch das Profil wechseln. Der Test ist keine
 Garantie für dauerhafte Speicherung. Die Stammdaten liegen getrennt vom Speichertest in der lokalen IndexedDB.
+
+### Dashboard in Edge unter Windows prüfen (Sprint 6, T16)
+
+1. Öffnen Sie index.html ohne Internet. Vergleichen Sie die Zahl der
+   Inventarpositionen mit der ungefilterten Tabelle. Jede Inventarnummer
+   zählt genau einmal. Mengen und Einheiten beeinflussen die Zählung nicht.
+2. Vergleichen Sie die Lagerstandorte mit der obersten Ebene im Lagerbaum.
+   Auch leere Standorte zählen. Bereiche und Plätze zählen nicht zusätzlich.
+3. Vergleichen Sie die Kategorien mit dem jeweiligen Filter im Inventar.
+   Der längste Balken entspricht der größten Kategorie. Die Zahlen an den
+   Balken ergeben zusammen die Gesamtzahl. Leere Kategorien zeigen 0.
+4. Filtern Sie das Inventar nach Zustand. Prüfen Sie beim Wechsel zurück,
+   dass das Dashboard weiterhin den Gesamtbestand abbildet. Ändern Sie den
+   Zustand einer Testposition und prüfen Sie die aktualisierten Anteile.
+5. Prüfen Sie nach F5 und einem Neustart von Edge, ob dieselben Werte erscheinen.
+   Kontrollieren Sie auch die gespeicherten Spaltenbreiten und die Lagerorte.
+
+Beispiel für ein separates, leeres Testprofil in Edge. Ohne Positionen zeigt
+das Dashboard 0 und einen neutralen Ring. Legen Sie drei fiktive Positionen
+mit verschiedenen Mengen und Einheiten an. Sind zwei verfügbar, müssen
+66,7 % verfügbar und 33,3 % nicht verfügbar erscheinen. Löschen Sie für
+diesen Test keine vorhandenen Browserdaten.
 
 ### Inventartabelle in Edge unter Windows prüfen (Sprint 5, T12–T15)
 
@@ -173,6 +195,6 @@ Die App verwendet keine externen Dienste. Eine Datensicherung ist noch nicht ver
 
 ### Automatischer Entwicklungstest
 
-Optional mit Python, Playwright und Chromium über `python tests/sprint2.py`, `python tests/sprint3.py`, `python tests/sprint4.py` und `python tests/sprint5.py`.
+Optional mit Python, Playwright und Chromium über `python tests/sprint2.py`, `python tests/sprint3.py`, `python tests/sprint4.py` sowie `python tests/sprint5.py` und `python tests/sprint6.py`.
 Der Test verwendet ein temporäres Browserprofil und beantwortet die Anfragen
 für offline.test direkt aus dem Projektordner. Er ersetzt den Windows-Dateistart nicht.
