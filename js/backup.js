@@ -83,14 +83,16 @@ const backupView = (() => {
       note.textContent = "Download fehlgeschlagen. Bitte brechen Sie die Wiederherstellung ab.";
     }
   };
-  dialog.oncancel = event => {
-    if (restoring) event.preventDefault();
-  };
-  el("cancelRestore").onclick = () => dialog.close();
-  dialog.onclose = () => {
-    if (pending) status.textContent = "Abgebrochen. Der Bestand bleibt unverändert.";
+  // Direkt beim Abbrechen zurücksetzen. Ein späteres close-Ereignis kann
+  // bereits nach der nächsten Dateiauswahl eintreffen.
+  function cancelRestore(event) {
+    event.preventDefault();
+    if (restoring) return;
     pending = null;
-  };
+    status.textContent = "Abgebrochen. Der Bestand bleibt unverändert.";
+    dialog.close();
+  }
+  dialog.oncancel = el("cancelRestore").onclick = cancelRestore;
   el("confirmRestore").onclick = async () => {
     if (!pending || restoring) return;
     restoring = true;
@@ -99,7 +101,6 @@ const backupView = (() => {
     try {
       await catalogDB.restore(pending.file, pending.before);
       status.textContent = "Sicherung wiederhergestellt. Bitte laden Sie weitere geöffnete Fenster der Anwendung neu.";
-
     } catch (problem) {
       status.textContent = "Wiederherstellung fehlgeschlagen. " + problem.message + " Der Bestand bleibt unverändert.";
       return;
