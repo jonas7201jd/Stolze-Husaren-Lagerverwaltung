@@ -100,9 +100,6 @@ const inventoryView = (() => {
 
   function render(next) {
     data = next;
-    const list = el("items");
-    list.replaceChildren();
-    choose(null);
     const missing = [];
     if (!data.categories.length) missing.push("Kategorie");
     if (!data.units.length) missing.push("Einheit");
@@ -110,29 +107,8 @@ const inventoryView = (() => {
     el("addItem").disabled = !!missing.length;
     el("itemHint").textContent = missing.length
       ? "Bitte zuerst anlegen: " + missing.join(", ") + "."
-      : data.positions.length ? "Wählen Sie eine Position zum Bearbeiten oder Löschen." : "Noch keine Inventarpositionen.";
-    for (const item of data.positions) {
-      const label = document.createElement("label");
-      const radio = document.createElement("input");
-      radio.type = "radio";
-      radio.name = "position";
-      radio.value = item.inventoryNumber;
-      radio.onchange = () => choose(item);
-      if (data.selected === item.inventoryNumber) {
-        radio.checked = true;
-        choose(item);
-      }
-      const text = document.createElement("span");
-      text.textContent = item.inventoryNumber + " · " + item.name;
-      const info = document.createElement("small");
-      const unit = data.units.find(row => row.id === item.unitId);
-      const path = locationModel.path(data.rows, item.locationId).map(row => row.name).join(" › ");
-      info.textContent = [item.quantity + " " + unit.name, path,
-        item.availability === "AVAILABLE" ? "Verfügbar" : "Nicht verfügbar"].join(" · ");
-      text.append(info);
-      label.append(radio, text);
-      list.append(label);
-    }
+      : "";
+    inventoryTable.show(data, choose);
   }
 
   async function run(update) {
@@ -142,16 +118,17 @@ const inventoryView = (() => {
     feedback.textContent = update ? "Bitte warten …" : "Inventar wird geladen …";
     form.querySelector("fieldset").disabled = save.disabled = true;
     try {
+      if (!update) await inventoryTable.init();
       const next = await catalogDB.inventory(update);
       dialog.close();
       render(next);
       status.textContent = !update ? "" : next.selected
         ? next.selected + " gespeichert." : update.original.inventoryNumber + " gelöscht.";
-      if (update) (el("items").querySelector(":checked") || el("addItem")).focus();
+      if (update) (el("items").querySelector("[aria-selected=true]") || el("addItem")).focus();
     } catch (problem) {
       feedback.textContent = problem.message;
       if (!update) {
-        el("items").replaceChildren();
+        inventoryTable.clear();
         el("itemHint").textContent = "";
         choose(null);
         el("addItem").disabled = true;

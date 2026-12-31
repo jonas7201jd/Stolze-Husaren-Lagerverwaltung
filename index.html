@@ -12,6 +12,7 @@
   <script defer src="js/locations.js"></script>
   <script defer src="js/masterdata.js"></script>
   <script defer src="js/inventory-model.js"></script>
+  <script defer src="js/inventory-table.js"></script>
   <script defer src="js/inventory.js"></script>
   <script defer src="js/app.js"></script>
 </head>
@@ -25,7 +26,7 @@
       <a href="#stammdaten">Stammdaten</a>
       <a href="#datensicherung">Datensicherung</a>
     </nav>
-    <small>Lokale Version · Sprint 4</small>
+    <small>Lokale Version · Sprint 5</small>
   </aside>
   <main>
     <h1 aria-live="polite">Dashboard</h1>
@@ -38,11 +39,54 @@
         <button id="addItem" class="action" disabled>+ Anlegen</button>
         <button id="editItem" disabled>Bearbeiten</button>
         <button id="deleteItem" disabled>Löschen</button>
+        <input type="search" id="query" aria-label="Inventar durchsuchen" placeholder="Inventar durchsuchen …">
+        <button id="columns" disabled>Spalten</button>
+      </div>
+      <div id="filters">
+        <select id="byCategory" aria-label="Kategorie"></select>
+        <select id="byLocation" aria-label="Lagerort"></select>
+        <select id="byState" aria-label="Zustand">
+          <option value="">Alle Zustände</option>
+          <option value="AVAILABLE">Verfügbar</option>
+          <option value="UNAVAILABLE">Nicht verfügbar</option>
+        </select>
+        <select id="byType" aria-label="Verwaltungsart">
+          <option value="">Alle Verwaltungsarten</option>
+          <option value="QUANTITY">Mengenverwaltung</option>
+          <option value="SINGLE">Einzelverwaltung</option>
+        </select>
+        <button id="clearFilters">Zurücksetzen</button>
       </div>
       <p role="status" id="itemStatus"></p>
       <p id="itemHint"></p>
-      <div id="items" role="group" aria-label="Inventarposition auswählen"></div>
+      <p id="settingsStatus" role="alert"></p>
+      <p id="resultCount" role="status"></p>
+      <div id="workspace">
+        <div id="grid" tabindex="0" role="region" aria-label="Inventartabelle">
+          <table id="items" aria-label="Inventarpositionen">
+            <thead><tr id="headers"></tr></thead>
+            <tbody id="records"></tbody>
+          </table>
+          <p id="noRows"></p>
+        </div>
+        <section id="itemDetails" hidden aria-labelledby="detailTitle">
+          <button id="closeDetails" aria-label="Details schließen" title="Details schließen">×</button>
+          <h2 id="detailTitle">Details</h2>
+          <dl id="facts"></dl>
+        </section>
+      </div>
     </section>
+    <dialog id="columnDialog" aria-labelledby="columnTitle">
+      <h2 id="columnTitle">Spalten anpassen</h2>
+      <p>Häkchen setzen oder entfernen. Zum Verschieben ziehen oder die Pfeile nutzen.</p>
+      <ul id="columnList"></ul>
+      <p id="columnError" role="alert"></p>
+      <div class="buttons">
+        <button id="defaults">Standard</button>
+        <button id="cancelColumns">Abbrechen</button>
+        <button id="applyColumns" class="action">Übernehmen</button>
+      </div>
+    </dialog>
     <dialog id="itemDialog" aria-labelledby="itemTitle">
       <form novalidate>
         <h2 id="itemTitle"></h2>

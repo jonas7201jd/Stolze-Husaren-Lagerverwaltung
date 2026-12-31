@@ -7,7 +7,7 @@ const catalogDB = (() => {
 
   function open() {
     return new Promise((resolve, reject) => {
-      const request = indexedDB.open("Stolze-Husaren-Lagerverwaltung", 3);
+      const request = indexedDB.open("Stolze-Husaren-Lagerverwaltung", 4);
       request.onupgradeneeded = event => {
         if (event.oldVersion < 2) request.result.createObjectStore("locations");
         if (event.oldVersion < 3) {
@@ -15,6 +15,7 @@ const catalogDB = (() => {
           for (const key of ["categoryId", "unitId"]) inventory.createIndex(key, key);
           request.result.createObjectStore("counters").add(0, "inventory");
         }
+        if (event.oldVersion < 4) request.result.createObjectStore("settings");
         if (event.oldVersion !== 0) return;
         for (const [type, names] of Object.entries(defaults)) {
           const store = request.result.createObjectStore(type, { keyPath: "id", autoIncrement: true });
@@ -170,5 +171,11 @@ const catalogDB = (() => {
       return response;
     });
   }
-  return { list, change, locations, inventory };
+  function tableSettings(value) {
+    return transact(["settings"], value ? "readwrite" : "readonly", tx => {
+      const settings = tx.objectStore("settings");
+      return value ? settings.put(value, "inventoryTable") : settings.get("inventoryTable");
+    });
+  }
+  return { list, change, locations, inventory, tableSettings };
 })();
