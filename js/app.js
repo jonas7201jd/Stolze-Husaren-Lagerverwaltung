@@ -13,7 +13,10 @@ function showPage() {
   active.setAttribute("aria-current", "page");
   document.querySelector("h1").textContent = active.textContent;
   const catalogs = active.hash === "#stammdaten";
-  document.querySelector("#placeholder").hidden = catalogs;
+  const places = active.hash === "#lagerorte";
+  document.querySelector("#placeholder").hidden = catalogs || places;
+  document.querySelector("#places").hidden = !places;
+  if (places) locationView.load();
   document.querySelector("#catalogs").hidden = !catalogs;
   if (catalogs) masterData.load();
   document.title = active.textContent + " – Stolze-Husaren-Lagerverwaltung";

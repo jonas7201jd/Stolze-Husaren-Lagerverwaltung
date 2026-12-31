@@ -1,9 +1,19 @@
 # Stolze-Husaren-Lagerverwaltung
 
-## Sprint 2 – Stammdaten
+## Sprint 3 – Lagerorte
 
-Unter Stammdaten können Sie Kategorien und Einheiten verwalten. Inventarverwaltung und
+Sie können Lagerorte, Kategorien und Einheiten verwalten. Inventarverwaltung und
 Datensicherung sind noch nicht verfügbar. Keine echten Vereinsdaten verwenden.
+
+### Wechsel von Sprint 2
+
+Schließen Sie alle geöffneten Fenster der Anwendung. Entpacken Sie die neue
+Version und ersetzen Sie die Programmdateien im bisherigen Testordner.
+Verwenden Sie denselben Pfad zur index.html und dasselbe Browserprofil.
+Die Datenbank wird beim ersten Aufruf der Lagerorte oder Stammdaten auf
+Version 2 erweitert. Sprint 2 kann diese neue Datenbank danach nicht mehr öffnen.
+Nutzen Sie für einen unabhängigen Test ein separates Browserprofil.
+Eine Kopie des Programmordners sichert keine Browserdaten.
 
 ### Start auf Windows (T01)
 
@@ -37,6 +47,34 @@ Browserdaten können gelöscht werden. Ohne vorherige Sicherung weder Dateien
 verschieben oder umbenennen noch das Profil wechseln. Der Test ist keine
 Garantie für dauerhafte Speicherung. Die Stammdaten liegen getrennt vom Speichertest in der lokalen IndexedDB.
 
+### Lagerorte unter Windows prüfen (Sprint 3, T10 und T11)
+
+1. Öffnen Sie index.html offline mit Edge. Kontrollieren Sie Ihre bisherigen
+   Testkategorien und Einheiten. Gelöschte Werte dürfen nicht wieder erscheinen.
+2. Unter „Lagerorte“ ist der Baum zunächst leer. Legen Sie den Standort „Nord“
+   an. Wählen Sie ihn aus und legen Sie darunter den Lagerbereich „Zone“ an.
+   Wählen Sie „Zone“ und erstellen Sie den Lagerplatz „Fach“. Auf dieser Ebene
+   darf keine Schaltfläche für weitere Unterorte erscheinen.
+3. Notieren Sie die angezeigten LO-Nummern. Erstellen Sie den Standort „Süd“.
+   Wählen Sie „Zone“ und dann „Bearbeiten / Verschieben“. Ändern Sie den Namen
+   in „Bereich“ und wählen Sie „Süd“ als übergeordneten Ort. Speichern Sie.
+   Bei „Fach“ muss der Pfad „Süd › Bereich › Fach“ stehen. Alle IDs bleiben gleich.
+4. Bearbeiten Sie „Süd“. Weder „Süd“ selbst noch seine Unterorte noch „Nord“
+   dürfen als Ziel erscheinen. Unter „Nord“ entstünde eine vierte Ebene.
+   „Keiner – eigener Standort“ verschiebt einen Ort auf die oberste Ebene.
+5. „Bereich“ darf sich mit Unterort nicht löschen lassen. Brechen Sie das
+   Löschen von „Fach“ einmal ab, bestätigen Sie dann. Legen Sie einen neuen
+   Platz an. Er muss eine neue Nummer erhalten.
+6. Prüfen Sie beim Bearbeiten leere Namen, 64 und 65 Zeichen sowie
+   Beschreibungen mit 1024 und 1025 Zeichen. Die jeweils längere Eingabe und
+   leere Namen müssen abgelehnt werden. Prüfen Sie auch „Verwerfen“.
+7. Drücken Sie F5, schließen Sie danach Edge vollständig und starten Sie erneut.
+   Baum, Beschreibungen und Nummern müssen erhalten bleiben. Prüfen Sie auch
+   den separaten Speichertest. Bitte melden Sie Abweichungen und Fehlermeldungen.
+
+Die Inventarliste bleibt bis zur Inventarverwaltung leer. Gleiche Ortsnamen
+sind möglich. Orientieren Sie sich an Pfad und LO-Nummer.
+
 ### Stammdaten unter Windows prüfen (Sprint 2)
 
 Verwenden Sie Edge oder Chrome im normalen Fenster, für Tests möglichst
@@ -66,6 +104,6 @@ Die App verwendet keine externen Dienste. Eine Datensicherung ist noch nicht ver
 
 ### Automatischer Entwicklungstest
 
-Optional mit Python, Playwright und Chromium über `python tests/sprint2.py`.
+Optional mit Python, Playwright und Chromium über `python tests/sprint2.py` und `python tests/sprint3.py`.
 Der Test verwendet ein temporäres Browserprofil und beantwortet die Anfragen
 für offline.test direkt aus dem Projektordner. Er ersetzt den Windows-Dateistart nicht.
